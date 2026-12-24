@@ -7,7 +7,7 @@ from manufacturing_sim.machine import (
     Machine,
     MachineState
 )
-from manufacturing_sim.export import export_operations
+from manufacturing_sim.export import export_operations, export_machine_events
 
 # define resuable material transfer process
 def transfer_part(env, machine, buffer, part):
@@ -314,6 +314,13 @@ def main():
     )
 
     print(f"\nOperations exported to: {output_path}")
+
+    event_path = export_machine_events(
+        results["machines"],
+        "outputs/machine_events.csv"
+    )
+
+    print(f"Machine events exported to: {event_path}")
 
 
 if __name__ == "__main__":
