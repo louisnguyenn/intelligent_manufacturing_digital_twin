@@ -91,4 +91,17 @@ def print_machine_summary(machines, duration):
         f"\nTotal completed operations: "
         f"{total_operations}"
     )
-    
+
+def main():
+    duration = 120
+
+    machines = simulate(duration)
+
+    print_machine_summary(
+        machines,
+        duration
+    )
+
+
+if __name__ == "__main__":
+    main()
