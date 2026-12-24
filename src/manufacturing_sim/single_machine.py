@@ -1,52 +1,42 @@
 import simpy
 from manufacturing_sim.entities import Part
+from manufacturing_sim.machine import Machine
 
 
-def run_machine(env, cycle_time, duration, stats):
+def run_machine(env, machine, duration):
     while env.now < duration:
         part = Part(
-            part_id=stats["parts_completed"] + 1,
+            part_id=machine.parts_completed + 1,
             created_at=env.now
         )
 
-        print(f"[{env.now:>3} s] Started part {part.part_id}")
-
-        yield env.timeout(cycle_time)
+        yield env.process(
+            machine.process_part(part)
+        )
 
         part.completed_at = env.now
 
-        stats["parts_completed"] += 1
-        stats["completion_times"].append(env.now)
-        stats["completed_parts"].append(part)
-
-        print(f"[{env.now:>3} s] Completed part {part.part_id}")
-
 
 def simulate(cycle_time, duration):
-    if cycle_time <= 0:
-        raise ValueError(
-        "Cycle time must be greater than zero."
-        )
-
     if duration < 0:
-        raise ValueError(
-            "Simulation duration cannot be negative."
-        )
+        raise ValueError("Simulation duration cannot be negative.")
 
     env = simpy.Environment()
-    
-    stats = {
-        "parts_completed": 0,
-        "completion_times": [],
-        "completed_parts": []
-    }
 
-    env.process(run_machine(env, cycle_time, duration, stats))
+    # instantiate machine
+    machine = Machine(env=env, machine_id="CNC-01", cycle_time=cycle_time)
+
+    env.process(run_machine(env, machine, duration))
 
     while env.peek() <= duration:
         env.step()
 
-    return stats
+    return {
+        "parts_completed": machine.parts_completed,
+        "completion_times": machine.completion_times,
+        "completed_parts": machine.completed_parts,
+        "machine": machine
+    }
 
 
 def main():
