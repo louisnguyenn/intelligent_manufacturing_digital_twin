@@ -59,7 +59,7 @@ def create_state_gantt(csv_path):
         xaxis_title="Simulation Time (s)",
         yaxis_title="Machine",
         barmode="overlay",
-        template="plotly_dark",
+        template="plotly_white",
         height=450,
         hovermode="closest",
         legend_title="Machine State"
@@ -136,7 +136,7 @@ def create_operation_gantt(csv_path):
         xaxis_title="Simulation Time (s)",
         yaxis_title="Machine",
         barmode="overlay",
-        template="plotly_dark",
+        template="plotly_white",
         height=450,
         hovermode="closest",
         legend_title="Part ID"
@@ -184,4 +184,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
