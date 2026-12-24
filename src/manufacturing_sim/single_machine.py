@@ -40,7 +40,7 @@ def simulate(cycle_time, duration):
 
 
 def main():
-    cycle_time = 25
+    cycle_time = 30
     duration = 100
 
     results = simulate(cycle_time, duration)
@@ -60,6 +60,24 @@ def main():
     observed_throughput = (
         results["parts_completed"] / duration
     ) * 3600
+
+    machine = results["machine"]
+
+    print("\n========== Machine Metrics ==========")
+
+    print(f"Machine ID: {machine.machine_id}")
+    print(f"State: {machine.state.value}")
+    print(f"Parts processed: {machine.parts_completed}")
+
+    print(
+        f"Completed processing time: "
+        f"{machine.total_processing_time:.2f} s"
+    )
+
+    print(
+        f"Utilization: "
+        f"{machine.utilization(duration):.2f}%"
+    )
 
 if __name__ == "__main__":
     main()
