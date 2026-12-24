@@ -2,7 +2,7 @@ from enum import Enum
 
 import simpy
 
-from manufacturing_sim.entities import Part
+from manufacturing_sim.entities import Part, OperationRecord
 
 class MachineState(str, Enum):
     IDLE = "idle"
@@ -36,6 +36,8 @@ class Machine:
 
         self.processing_started_at: float | None = None
 
+        self.operation_history: list[OperationRecord] = []
+
     # getters
     @property
     def parts_completed(self) -> int:
@@ -53,6 +55,15 @@ class Machine:
         )
 
         yield self.env.timeout(self.cycle_time)
+
+        record = OperationRecord(
+            machine_id=self.machine_id,
+            part_id=part.part_id,
+            start_time=start_time,
+            end_time=self.env.now
+        )
+
+        self.operation_history.append(record)
 
         elapsed_time = self.env.now - start_time
         self.processing_started_at = None
