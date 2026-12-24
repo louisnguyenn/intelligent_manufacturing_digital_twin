@@ -271,6 +271,32 @@ def print_line_summary(results):
             f"{name}: {len(buffer.items)} parts"
         )
 
+# print summary
+def print_state_summary(results):
+    duration = results["duration"]
+
+    print("\n========== Machine State Summary ==========")
+
+    for machine in results["machines"]:
+        durations = machine.get_state_durations(
+            duration
+        )
+
+        print(f"\nMachine: {machine.machine_id}")
+
+        for state, elapsed in durations.items():
+            percentage = (
+                elapsed / duration * 100
+                if duration > 0
+                else 0.0
+            )
+
+            print(
+                f"{state.value.capitalize():<12}"
+                f"{elapsed:>7.2f} s "
+                f"({percentage:>6.2f}%)"
+            )
+
 def main():
     duration = 300
 
