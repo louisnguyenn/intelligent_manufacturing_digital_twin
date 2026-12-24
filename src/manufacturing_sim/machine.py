@@ -7,7 +7,8 @@ from manufacturing_sim.entities import Part, OperationRecord
 class MachineState(str, Enum):
     IDLE = "idle"
     PROCESSING = "processing"
-
+    BLOCKED = "blocked"
+    STARVED = "starved"
 
 class Machine:
     # constructor
@@ -27,7 +28,13 @@ class Machine:
         self.machine_id = machine_id
         self.cycle_time = cycle_time
 
-        self.state = MachineState.IDLE
+        self.state = MachineState.IDLE  # initialize state
+        self.state_started_at = env.now
+
+        self.state_durations = {
+            state: 0.0
+            for state in MachineState
+        }
 
         self.completed_parts: list[Part] = []
         self.completion_times: list[float] = []
@@ -44,7 +51,7 @@ class Machine:
         return len(self.completed_parts)
 
     def process_part(self, part: Part):
-        self.state = MachineState.PROCESSING
+        self.set_state(MachineState.PROCESSING)
 
         start_time = self.env.now
         self.processing_started_at = start_time
@@ -73,13 +80,14 @@ class Machine:
         self.completed_parts.append(part)
         self.completion_times.append(self.env.now)
 
-        self.state = MachineState.IDLE
-
+        self.set_state(MachineState.IDLE)
+        
         print(
             f"[{self.env.now:>3} s] "
             f"{self.machine_id} completed part {part.part_id}"
         )
 
+    # calculate machine utilization
     def utilization(self, duration: float) -> float:
         if duration < 0:
             raise ValueError(
@@ -97,3 +105,15 @@ class Machine:
             )
 
         return busy_time / duration * 100
+
+    # setting machine state
+    def set_state(self, new_state: MachineState):
+        if new_state == self.state:
+            return
+
+        elasped_time = (self.env.now - self.state_started_at)
+
+        self.state_durations[self.state] += (elasped_time)
+
+        self.state = new_state
+        self.state_started_at = self.env.now
