@@ -55,7 +55,12 @@ def downstream_station(
             finished_parts.append(part)
 
 # simulate line
-def simulate(duration):
+def simulate(duration, buffer_capacity=2):
+    if buffer_capacity <= 0:
+        raise ValueError(
+            "Buffer capacity must be greater than zero."
+        )
+    
     if duration < 0:
         raise ValueError(
             "Simulation duration cannot be negative."
@@ -80,9 +85,17 @@ def simulate(duration):
     ]
 
     # create buffers (FIFO material buffers)
-    buffer_a = simpy.Store(env)
-    buffer_b = simpy.Store(env)
-    buffer_c = simpy.Store(env)
+    buffer_a = simpy.Store(
+        env, capacity=buffer_capacity
+    )
+
+    buffer_b = simpy.Store(
+        env, capacity=buffer_capacity
+    )
+
+    buffer_c = simpy.Store(
+        env, capacity=buffer_capacity
+    )
 
     # register first machine
     env.process(
@@ -235,4 +248,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
