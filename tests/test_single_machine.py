@@ -64,4 +64,15 @@ def test_production_count(
 
     assert results["parts_completed"] == expected_parts
 
-    
+@pytest.mark.parametrize(
+    "cycle_time, duration",
+    [
+        (0, 100),
+        (-25, 100),
+        (25, -100),
+    ]
+)
+def test_invalid_parameters(cycle_time, duration):
+    with pytest.raises(ValueError):
+        simulate(cycle_time, duration)
+
