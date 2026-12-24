@@ -16,6 +16,16 @@ def run_machine(env, cycle_time, duration, stats):
 
 
 def simulate(cycle_time, duration):
+    if cycle_time <= 0:
+        raise ValueError(
+        "Cycle time must be greater than zero."
+        )
+
+    if duration < 0:
+        raise ValueError(
+            "Simulation duration cannot be negative."
+        )
+
     env = simpy.Environment()
     
     stats = {
