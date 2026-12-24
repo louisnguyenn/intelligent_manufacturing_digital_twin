@@ -39,7 +39,14 @@ def source_station(
             machine.process_part(part)
         )
 
-        yield output_buffer.put(part)
+        yield env.process(
+            transfer_part(
+                env,
+                machine,
+                output_buffer,
+                part
+            )
+        )
 
 # downstream manufacturing station
 def downstream_station(
@@ -51,7 +58,17 @@ def downstream_station(
     finished_parts
 ):
     while env.now < duration:
-        part = yield input_buffer.get()
+        get_event = input_buffer.get()
+
+        # set machine state to starved if no material is available
+        if not get_event.triggered:
+            machine.set_state(
+                MachineState.STARVED
+            )
+
+        part = yield get_event
+
+        machine.set_state(MachineState.IDLE)
 
         # if still within duration, transfer part into next station
         if env.now >= duration:
@@ -62,8 +79,16 @@ def downstream_station(
             machine.process_part(part)
         )
 
+        # transfer part if there is a part in the buffer
         if output_buffer is not None:
-            yield output_buffer.put(part)
+            yield env.process(
+                transfer_part(
+                    env,
+                    machine,
+                    output_buffer,
+                    part
+                )
+            )
 
         else:
             part.completed_at = env.now
