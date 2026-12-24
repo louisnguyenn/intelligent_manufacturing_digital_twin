@@ -3,8 +3,23 @@ from itertools import count
 import simpy
 
 from manufacturing_sim.entities import Part
-from manufacturing_sim.machine import Machine
+from manufacturing_sim.machine import (
+    Machine,
+    MachineState
+)
 from manufacturing_sim.export import export_operations
+
+# define resuable material transfer process
+def transfer_part(env, machine, buffer, part):
+    put_event = buffer.put(part)
+
+    # if space is available, the event can trigger. if not, it remains pending and puts the machine to blocked
+    if not put_event.triggered:
+        machine.set_state(MachineState.BLOCKED)
+
+    yield put_event
+
+    machine.set_state(MachineState.IDLE)
 
 # first/source station
 def source_station(
