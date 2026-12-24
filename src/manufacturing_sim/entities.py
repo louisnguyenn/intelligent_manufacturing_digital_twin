@@ -23,4 +23,11 @@ class OperationRecord:
     @property
     def duration(self) -> float:
         return self.end_time - self.start_time
+
+@dataclass(frozen=True)
+class MachineEvent:
+    machine_id: str
+    timestamp: float
+    previous_state: str | None
+    new_state: str
     
