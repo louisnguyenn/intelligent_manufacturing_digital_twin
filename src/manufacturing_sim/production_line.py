@@ -3,8 +3,23 @@ from itertools import count
 import simpy
 
 from manufacturing_sim.entities import Part
-from manufacturing_sim.machine import Machine
+from manufacturing_sim.machine import (
+    Machine,
+    MachineState
+)
 from manufacturing_sim.export import export_operations
+
+# define resuable material transfer process
+def transfer_part(env, machine, buffer, part):
+    put_event = buffer.put(part)
+
+    # if space is available, the event can trigger. if not, it remains pending and puts the machine to blocked
+    if not put_event.triggered:
+        machine.set_state(MachineState.BLOCKED)
+
+    yield put_event
+
+    machine.set_state(MachineState.IDLE)
 
 # first/source station
 def source_station(
@@ -24,7 +39,14 @@ def source_station(
             machine.process_part(part)
         )
 
-        yield output_buffer.put(part)
+        yield env.process(
+            transfer_part(
+                env,
+                machine,
+                output_buffer,
+                part
+            )
+        )
 
 # downstream manufacturing station
 def downstream_station(
@@ -36,7 +58,17 @@ def downstream_station(
     finished_parts
 ):
     while env.now < duration:
-        part = yield input_buffer.get()
+        get_event = input_buffer.get()
+
+        # set machine state to starved if no material is available
+        if not get_event.triggered:
+            machine.set_state(
+                MachineState.STARVED
+            )
+
+        part = yield get_event
+
+        machine.set_state(MachineState.IDLE)
 
         # if still within duration, transfer part into next station
         if env.now >= duration:
@@ -47,15 +79,28 @@ def downstream_station(
             machine.process_part(part)
         )
 
+        # transfer part if there is a part in the buffer
         if output_buffer is not None:
-            yield output_buffer.put(part)
+            yield env.process(
+                transfer_part(
+                    env,
+                    machine,
+                    output_buffer,
+                    part
+                )
+            )
 
         else:
             part.completed_at = env.now
             finished_parts.append(part)
 
 # simulate line
-def simulate(duration):
+def simulate(duration, buffer_capacity=2):
+    if buffer_capacity <= 0:
+        raise ValueError(
+            "Buffer capacity must be greater than zero."
+        )
+    
     if duration < 0:
         raise ValueError(
             "Simulation duration cannot be negative."
@@ -80,9 +125,17 @@ def simulate(duration):
     ]
 
     # create buffers (FIFO material buffers)
-    buffer_a = simpy.Store(env)
-    buffer_b = simpy.Store(env)
-    buffer_c = simpy.Store(env)
+    buffer_a = simpy.Store(
+        env, capacity=buffer_capacity
+    )
+
+    buffer_b = simpy.Store(
+        env, capacity=buffer_capacity
+    )
+
+    buffer_c = simpy.Store(
+        env, capacity=buffer_capacity
+    )
 
     # register first machine
     env.process(
@@ -218,12 +271,42 @@ def print_line_summary(results):
             f"{name}: {len(buffer.items)} parts"
         )
 
+# print summary
+def print_state_summary(results):
+    duration = results["duration"]
+
+    print("\n========== Machine State Summary ==========")
+
+    for machine in results["machines"]:
+        durations = machine.get_state_durations(
+            duration
+        )
+
+        print(f"\nMachine: {machine.machine_id}")
+
+        for state, elapsed in durations.items():
+            percentage = (
+                elapsed / duration * 100
+                if duration > 0
+                else 0.0
+            )
+
+            print(
+                f"{state.value.capitalize():<12}"
+                f"{elapsed:>7.2f} s "
+                f"({percentage:>6.2f}%)"
+            )
+
 def main():
     duration = 300
 
-    results = simulate(duration)
+    results = simulate(
+        duration,
+        buffer_capacity=2
+    )
 
     print_line_summary(results)
+    print_state_summary(results)
 
     output_path = export_operations(
         results["machines"],
@@ -235,4 +318,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
