@@ -34,6 +34,8 @@ class Machine:
 
         self.total_processing_time = 0.0
 
+        self.processing_started_at: float | None = None
+
     # getters
     @property
     def parts_completed(self) -> int:
@@ -43,6 +45,7 @@ class Machine:
         self.state = MachineState.PROCESSING
 
         start_time = self.env.now
+        self.processing_started_at = start_time
 
         print(
             f"[{self.env.now:>3} s] "
@@ -52,6 +55,7 @@ class Machine:
         yield self.env.timeout(self.cycle_time)
 
         elapsed_time = self.env.now - start_time
+        self.processing_started_at = None
 
         self.total_processing_time += elapsed_time
 
@@ -64,3 +68,21 @@ class Machine:
             f"[{self.env.now:>3} s] "
             f"{self.machine_id} completed part {part.part_id}"
         )
+
+    def utilization(self, duration: float) -> float:
+        if duration < 0:
+            raise ValueError(
+                "Duration cannot be negative."
+            )
+
+        if duration == 0:
+            return 0.0
+
+        busy_time = self.total_processing_time
+
+        if self.processing_started_at is not None:
+            busy_time += (
+                duration - self.processing_started_at
+            )
+
+        return busy_time / duration * 100
