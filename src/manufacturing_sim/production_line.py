@@ -217,4 +217,22 @@ def print_line_summary(results):
         print(
             f"{name}: {len(buffer.items)} parts"
         )
-        
+
+def main():
+    duration = 300
+
+    results = simulate(duration)
+
+    print_line_summary(results)
+
+    output_path = export_operations(
+        results["machines"],
+        "outputs/line_operations.csv"
+    )
+
+    print(f"\nOperations exported to: {output_path}")
+
+
+if __name__ == "__main__":
+    main()
+    
