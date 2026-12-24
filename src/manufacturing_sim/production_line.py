@@ -144,3 +144,77 @@ def simulate(duration):
         },
         "duration": duration
     }
+
+# print summary function
+def print_line_summary(results):
+    machines = results["machines"]
+    finished_parts = results["finished_parts"]
+    duration = results["duration"]
+
+    total_finished = len(finished_parts)
+
+    throughput = (
+        total_finished / duration * 3600
+        if duration > 0
+        else 0.0
+    )
+
+    # lead time includes buffer time and processing time
+    average_lead_time = (
+        sum(
+            part.lead_time
+            for part in finished_parts
+        ) / total_finished
+        if total_finished > 0
+        else 0.0
+    )
+
+    # identify bottleneck
+    bottleneck = max(
+        machines,
+        key=lambda machine: machine.cycle_time
+    )
+
+    theoretical_capacity = (
+        3600 / bottleneck.cycle_time
+    )
+
+    print("\n========== Line Summary ==========")
+
+    print(f"Simulation duration: {duration} s")
+    print(f"Finished products: {total_finished}")
+
+    print(
+        f"Observed throughput: "
+        f"{throughput:.2f} parts/hr"
+    )
+
+    print(
+        f"Average lead time: "
+        f"{average_lead_time:.2f} s"
+    )
+
+    print(f"Bottleneck: {bottleneck.machine_id}")
+
+    print(
+        f"Theoretical line capacity: "
+        f"{theoretical_capacity:.2f} parts/hr"
+    )
+
+    print("\n========== Machine Metrics ==========")
+
+    for machine in machines:
+        print(
+            f"{machine.machine_id} | "
+            f"Operations: {machine.parts_completed} | "
+            f"Utilization: "
+            f"{machine.utilization(duration):.2f}%"
+        )
+
+    print("\n========== Buffer Inventory ==========")
+
+    for name, buffer in results["buffers"].items():
+        print(
+            f"{name}: {len(buffer.items)} parts"
+        )
+        
