@@ -1,18 +1,25 @@
 import simpy
+from manufacturing_sim.entities import Part
 
 
 def run_machine(env, cycle_time, duration, stats):
-    parts_completed = 0
-
     while env.now < duration:
-        print(f"[{env.now:>3} s] Started part {parts_completed + 1}")
+        part = Part(
+            part_id=stats["parts_completed"] + 1,
+            created_at=env.now
+        )
+
+        print(f"[{env.now:>3} s] Started part {part.part_id}")
 
         yield env.timeout(cycle_time)
 
+        part.completed_at = env.now
+
         stats["parts_completed"] += 1
         stats["completion_times"].append(env.now)
+        stats["completed_parts"].append(part)
 
-        print(f"[{env.now:>3} s] Completed part {parts_completed}")
+        print(f"[{env.now:>3} s] Completed part {part.part_id}")
 
 
 def simulate(cycle_time, duration):
@@ -30,7 +37,8 @@ def simulate(cycle_time, duration):
     
     stats = {
         "parts_completed": 0,
-        "completion_times": []
+        "completion_times": [],
+        "completed_parts": []
     }
 
     env.process(run_machine(env, cycle_time, duration, stats))
@@ -46,6 +54,16 @@ def main():
     duration = 100
 
     results = simulate(cycle_time, duration)
+
+    print("\n========== Part History ==========")
+
+    for part in results["completed_parts"]:
+        print(
+            f"Part {part.part_id} | "
+            f"Created: {part.created_at} s | "
+            f"Completed: {part.completed_at} s | "
+            f"Lead time: {part.lead_time} s"
+        )
 
     theoretical_throughput = 3600 / cycle_time
 
