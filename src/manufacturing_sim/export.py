@@ -45,3 +45,46 @@ def export_operations(machines, output_path):
             ])
 
     return output_path
+
+# export all machine events
+def export_machine_events(machines, output_path):
+    output_path = Path(output_path)
+
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    events = [
+        event
+        for machine in machines
+        for event in machine.event_history
+    ]
+
+    # timestamp ordered event stream
+    events.sort(key=lambda event: event.timestamp)
+
+    with output_path.open(
+        "w",
+        newline="",
+        encoding="utf-8"
+    ) as file:
+
+        writer = csv.writer(file)
+
+        writer.writerow([
+            "machine_id",
+            "timestamp",
+            "previous_state",
+            "new_state"
+        ])
+
+        for event in events:
+            writer.writerow([
+                event.machine_id,
+                event.timestamp,
+                event.previous_state,
+                event.new_state
+            ])
+
+    return output_path
