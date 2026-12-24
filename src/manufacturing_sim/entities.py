@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-
 @dataclass
 class Part:
     part_id: int
@@ -13,3 +12,15 @@ class Part:
             return None
 
         return self.completed_at - self.created_at
+
+@dataclass(frozen=True)
+class OperationRecord:
+    machine_id: str
+    part_id: int
+    start_time: float
+    end_time: float
+
+    @property
+    def duration(self) -> float:
+        return self.end_time - self.start_time
+    
