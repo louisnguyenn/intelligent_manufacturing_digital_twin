@@ -103,4 +103,26 @@ def test_completed_part_entities():
         part.lead_time == 25
         for part in parts
     )
+
+@pytest.mark.parametrize(
+    "cycle_time, duration, expected_utilization",
+    [
+        (25, 100, 100.0),
+        (30, 100, 100.0),
+        (25, 24, 100.0),
+        (25, 0, 0.0),
+    ]
+)
+def test_machine_utilization(
+    cycle_time,
+    duration,
+    expected_utilization
+):
+    results = simulate(cycle_time, duration)
+
+    machine = results["machine"]
+
+    assert machine.utilization(duration) == pytest.approx(
+        expected_utilization
+    )
     
