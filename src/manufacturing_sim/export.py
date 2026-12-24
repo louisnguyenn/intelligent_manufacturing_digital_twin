@@ -1,6 +1,10 @@
 import csv
 from pathlib import Path
 
+from manufacturing_sim.analytics import (
+    build_state_intervals
+)
+
 def export_operations(machines, output_path):
     output_path = Path(output_path)
 
@@ -86,5 +90,47 @@ def export_machine_events(machines, output_path):
                 event.previous_state,
                 event.new_state
             ])
+
+    return output_path
+
+def export_state_intervals(
+    machines,
+    duration,
+    output_path
+):
+    output_path = Path(output_path)
+
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    intervals = [
+        interval
+        for machine in machines
+        for interval in build_state_intervals(
+            machine, duration
+        )
+    ]
+
+    with output_path.open(
+        "w",
+        newline="",
+        encoding="utf-8"
+    ) as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=[
+                "machine_id",
+                "state",
+                "start_time",
+                "end_time",
+                "duration"
+            ]
+        )
+
+        writer.writeheader()
+        writer.writerows(intervals)
 
     return output_path
