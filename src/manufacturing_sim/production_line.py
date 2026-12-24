@@ -53,3 +53,94 @@ def downstream_station(
         else:
             part.completed_at = env.now
             finished_parts.append(part)
+
+# simulate line
+def simulate(duration):
+    if duration < 0:
+        raise ValueError(
+            "Simulation duration cannot be negative."
+        )
+
+    env = simpy.Environment()
+
+    part_ids = count(1)
+    finished_parts = [] # contains entities that completed all four manufacturing operations
+
+    # instantiate machines
+    cnc_1 = Machine(env, "CNC-01", 25)
+    cnc_2 = Machine(env, "CNC-02", 35)
+    washer = Machine(env, "WASH-01", 20)
+    inspection = Machine(env, "QC-01", 15)
+
+    machines = [
+        cnc_1,
+        cnc_2,
+        washer,
+        inspection
+    ]
+
+    # create buffers (FIFO material buffers)
+    buffer_a = simpy.Store(env)
+    buffer_b = simpy.Store(env)
+    buffer_c = simpy.Store(env)
+
+    # register first machine
+    env.process(
+        source_station(
+            env,
+            cnc_1,
+            buffer_a,
+            duration,
+            part_ids
+        )
+    )
+
+    # secondary machining
+    env.process(
+        downstream_station(
+            env,
+            cnc_2,
+            buffer_a,
+            buffer_b,
+            duration,
+            finished_parts
+        )
+    )
+
+    # washing
+    env.process(
+        downstream_station(
+            env,
+            washer,
+            buffer_b,
+            buffer_c,
+            duration,
+            finished_parts
+        )
+    )
+
+    # quality inspection
+    env.process(
+        downstream_station(
+            env,
+            inspection,
+            buffer_c,
+            None,
+            duration,
+            finished_parts
+        )
+    )
+
+    while env.peek() <= duration:
+        env.step()
+
+    return {
+        "machines": machines,
+        "finished_parts": finished_parts,
+        "buffers": {
+            "Buffer A": buffer_a,
+            "Buffer B": buffer_b,
+            "Buffer C": buffer_c
+        },
+        "duration": duration
+    }
