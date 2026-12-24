@@ -1,0 +1,99 @@
+from enum import Enum
+
+import simpy
+
+from manufacturing_sim.entities import Part, OperationRecord
+
+class MachineState(str, Enum):
+    IDLE = "idle"
+    PROCESSING = "processing"
+
+
+class Machine:
+    # constructor
+    def __init__(
+        self,
+        env: simpy.Environment,
+        machine_id: str,
+        cycle_time: float
+    ):
+        if cycle_time <= 0:
+            raise ValueError(
+                "Cycle time must be greater than zero."
+            )
+
+        # setters
+        self.env = env
+        self.machine_id = machine_id
+        self.cycle_time = cycle_time
+
+        self.state = MachineState.IDLE
+
+        self.completed_parts: list[Part] = []
+        self.completion_times: list[float] = []
+
+        self.total_processing_time = 0.0
+
+        self.processing_started_at: float | None = None
+
+        self.operation_history: list[OperationRecord] = []
+
+    # getters
+    @property
+    def parts_completed(self) -> int:
+        return len(self.completed_parts)
+
+    def process_part(self, part: Part):
+        self.state = MachineState.PROCESSING
+
+        start_time = self.env.now
+        self.processing_started_at = start_time
+
+        print(
+            f"[{self.env.now:>3} s] "
+            f"{self.machine_id} started part {part.part_id}"
+        )
+
+        yield self.env.timeout(self.cycle_time)
+
+        record = OperationRecord(
+            machine_id=self.machine_id,
+            part_id=part.part_id,
+            start_time=start_time,
+            end_time=self.env.now
+        )
+
+        self.operation_history.append(record)
+
+        elapsed_time = self.env.now - start_time
+        self.processing_started_at = None
+
+        self.total_processing_time += elapsed_time
+
+        self.completed_parts.append(part)
+        self.completion_times.append(self.env.now)
+
+        self.state = MachineState.IDLE
+
+        print(
+            f"[{self.env.now:>3} s] "
+            f"{self.machine_id} completed part {part.part_id}"
+        )
+
+    def utilization(self, duration: float) -> float:
+        if duration < 0:
+            raise ValueError(
+                "Duration cannot be negative."
+            )
+
+        if duration == 0:
+            return 0.0
+
+        busy_time = self.total_processing_time
+
+        if self.processing_started_at is not None:
+            busy_time += (
+                duration - self.processing_started_at
+            )
+
+        return busy_time / duration * 100
