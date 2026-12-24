@@ -153,3 +153,35 @@ def create_operation_gantt(csv_path):
     )
 
     return fig
+
+def main():
+    output_dir = Path("outputs")
+
+    state_fig = create_state_gantt(
+        output_dir / "state_intervals.csv"
+    )
+
+    operation_fig = create_operation_gantt(
+        output_dir / "line_operations.csv"
+    )
+
+    state_path = output_dir / "machine_state_gantt.html"
+
+    operation_path = output_dir / "part_operation_gantt.html"
+
+    state_fig.write_html(
+        str(state_path),
+        include_plotlyjs=True
+    )
+
+    operation_fig.write_html(
+        str(operation_path),
+        include_plotlyjs=True
+    )
+
+    print(f"State Gantt chart: {state_path}")
+    print(f"Operation Gantt chart: {operation_path}")
+
+if __name__ == "__main__":
+    main()
+    
