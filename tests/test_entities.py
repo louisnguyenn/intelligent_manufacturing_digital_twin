@@ -29,4 +29,4 @@ def test_completed_part_lead_time():
     )
 
     assert part.lead_time == 25
-
+    

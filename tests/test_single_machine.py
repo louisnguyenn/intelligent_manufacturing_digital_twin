@@ -76,3 +76,31 @@ def test_invalid_parameters(cycle_time, duration):
     with pytest.raises(ValueError):
         simulate(cycle_time, duration)
 
+
+def test_completed_part_entities():
+    results = simulate(
+        cycle_time=25,
+        duration=100
+    )
+
+    parts = results["completed_parts"]
+
+    assert len(parts) == 4
+
+    assert [part.part_id for part in parts] == [
+        1, 2, 3, 4
+    ]
+
+    assert [part.created_at for part in parts] == [
+        0, 25, 50, 75
+    ]
+
+    assert [part.completed_at for part in parts] == [
+        25, 50, 75, 100
+    ]
+
+    assert all(
+        part.lead_time == 25
+        for part in parts
+    )
+    
