@@ -4,6 +4,7 @@ import simpy
 
 from manufacturing_sim.entities import Part
 from manufacturing_sim.machine import Machine
+from manufacturing_sim.export import export_operations
 
 # process machine
 def run_machine(env, machine, duration, part_ids):
@@ -102,6 +103,12 @@ def main():
         duration
     )
 
+    output_path = export_operations(
+        machines,
+        "outputs/operations.csv"
+    )
+
+    print(f"\nOperations exported to: {output_path}")
 
 if __name__ == "__main__":
     main()
