@@ -45,7 +45,6 @@ class Machine:
 
         self.operation_history: list[OperationRecord] = []
 
-    # getters
     @property
     def parts_completed(self) -> int:
         return len(self.completed_parts)
@@ -81,7 +80,7 @@ class Machine:
         self.completion_times.append(self.env.now)
 
         self.set_state(MachineState.IDLE)
-        
+
         print(
             f"[{self.env.now:>3} s] "
             f"{self.machine_id} completed part {part.part_id}"
@@ -117,3 +116,15 @@ class Machine:
 
         self.state = new_state
         self.state_started_at = self.env.now
+
+    # the time of machine has been in its state
+    def get_state_durations(self, duration: float):
+        durations = self.state_durations.copy()
+
+        elapsed_time = (
+            duration - self.state_started_at
+        )
+
+        durations[self.state] += elapsed_time
+
+        return durations
