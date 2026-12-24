@@ -300,9 +300,13 @@ def print_state_summary(results):
 def main():
     duration = 300
 
-    results = simulate(duration)
+    results = simulate(
+        duration,
+        buffer_capacity=2
+    )
 
     print_line_summary(results)
+    print_state_summary(results)
 
     output_path = export_operations(
         results["machines"],
