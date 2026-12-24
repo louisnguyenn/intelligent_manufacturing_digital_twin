@@ -2,7 +2,7 @@ from enum import Enum
 
 import simpy
 
-from manufacturing_sim.entities import Part, OperationRecord
+from manufacturing_sim.entities import Part, OperationRecord, MachineEvent
 
 class MachineState(str, Enum):
     IDLE = "idle"
@@ -35,6 +35,16 @@ class Machine:
             state: 0.0
             for state in MachineState
         }
+
+        self.event_history: list[MachineEvent] = []
+        self.event_history.append(
+            MachineEvent(
+                machine_id=self.machine_id,
+                timestamp=self.env.now,
+                previous_state=None,
+                new_state=self.state.value
+            )
+        )
 
         self.completed_parts: list[Part] = []
         self.completion_times: list[float] = []
@@ -110,6 +120,16 @@ class Machine:
     def set_state(self, new_state: MachineState):
         if new_state == self.state:
             return
+
+        # record machine event
+        event = MachineEvent(
+            machine_id=self.machine_id,
+            timestamp=self.env.now,
+            previous_state=self.state.value,
+            new_state=new_state.value
+        )
+
+        self.event_history.append(event)
 
         elasped_time = (self.env.now - self.state_started_at)
 
