@@ -96,14 +96,15 @@ class Machine:
         if duration == 0:
             return 0.0
 
-        busy_time = self.total_processing_time
+        durations = self.get_state_durations(
+            duration
+        )
 
-        if self.processing_started_at is not None:
-            busy_time += (
-                duration - self.processing_started_at
-            )
+        processing_time = durations[
+            MachineState.PROCESSING
+        ]
 
-        return busy_time / duration * 100
+        return processing_time / duration * 100
 
     # setting machine state
     def set_state(self, new_state: MachineState):
