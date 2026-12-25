@@ -16,7 +16,8 @@ class Machine:
         self,
         env: simpy.Environment,
         machine_id: str,
-        cycle_time: float
+        cycle_time: float,
+        verbose=True
     ):
         if cycle_time <= 0:
             raise ValueError(
@@ -55,6 +56,8 @@ class Machine:
 
         self.operation_history: list[OperationRecord] = []
 
+        self.verbose = verbose # disables/enables console output
+
     @property
     def parts_completed(self) -> int:
         return len(self.completed_parts)
@@ -65,10 +68,13 @@ class Machine:
         start_time = self.env.now
         self.processing_started_at = start_time
 
-        print(
-            f"[{self.env.now:>3} s] "
-            f"{self.machine_id} started part {part.part_id}"
-        )
+        # operation start print statement
+        if self.verbose:
+            print(
+                f"[{self.env.now:>3} s] "
+                f"{self.machine_id} started part "
+                f"{part.part_id}"
+            )
 
         yield self.env.timeout(self.cycle_time)
 
@@ -91,10 +97,13 @@ class Machine:
 
         self.set_state(MachineState.IDLE)
 
-        print(
-            f"[{self.env.now:>3} s] "
-            f"{self.machine_id} completed part {part.part_id}"
-        )
+        # operation completion print statement
+        if self.verbose:
+            print(
+                f"[{self.env.now:>3} s] "
+                f"{self.machine_id} completed part "
+                f"{part.part_id}"
+            )
 
     # calculate machine utilization
     def utilization(self, duration: float) -> float:
