@@ -27,13 +27,15 @@ def source_station(
     machine,
     output_buffer,
     duration,
-    part_ids
+    part_ids,
+    created_parts
 ):
     while env.now < duration:
         part = Part(
             part_id=next(part_ids),
             created_at=env.now
         )
+        created_parts.append(part) # track created part
 
         yield env.process(
             machine.process_part(part)
@@ -109,6 +111,8 @@ def simulate(duration, buffer_capacity=2):
     env = simpy.Environment()
 
     part_ids = count(1)
+
+    created_parts = []
     finished_parts = [] # contains entities that completed all four manufacturing operations
 
     # instantiate machines
@@ -144,7 +148,8 @@ def simulate(duration, buffer_capacity=2):
             cnc_1,
             buffer_a,
             duration,
-            part_ids
+            part_ids,
+            created_parts
         )
     )
 
@@ -189,6 +194,7 @@ def simulate(duration, buffer_capacity=2):
 
     return {
         "machines": machines,
+        "created_parts": created_parts,
         "finished_parts": finished_parts,
         "buffers": {
             "Buffer A": buffer_a,
