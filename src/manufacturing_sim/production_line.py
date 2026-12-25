@@ -1,6 +1,7 @@
 from itertools import count
 
 import simpy
+import random
 
 from manufacturing_sim.entities import Part
 from manufacturing_sim.machine import (
@@ -97,7 +98,7 @@ def downstream_station(
             finished_parts.append(part)
 
 # simulate line
-def simulate(duration, buffer_capacity=2, cycle_times=(25, 35, 20, 15), verbose=True):
+def simulate(duration, buffer_capacity=2, cycle_times=(25, 35, 20, 15), verbose=True, cycle_time_cv=0.0, seed=None):
     if len(cycle_times) != 4:
         raise ValueError(
             "Exactly four cycle times are required"
@@ -120,21 +121,38 @@ def simulate(duration, buffer_capacity=2, cycle_times=(25, 35, 20, 15), verbose=
     created_parts = []
     finished_parts = [] # contains entities that completed all four manufacturing operations
 
+    seed_generator = random.Random(seed)
+
+    # generate seeded random streams for each machine
+    machine_seeds = [seed_generator.randrange(2**32) for _ in range(4)]
+
     # instantiate machines
     cnc_1 = Machine(
-        env, "CNC-01", cycle_times[0], verbose=verbose
+        env, "CNC-01", cycle_times[0],
+        verbose=verbose,
+        cycle_time_cv=cycle_time_cv,
+        seed=machine_seeds[0]
     )
 
     cnc_2 = Machine(
-        env, "CNC-02", cycle_times[1], verbose=verbose
+        env, "CNC-02", cycle_times[1],
+        verbose=verbose,
+        cycle_time_cv=cycle_time_cv,
+        seed=machine_seeds[1]
     )
 
     washer = Machine(
-        env, "WASH-01", cycle_times[2], verbose=verbose
+        env, "WASH-01", cycle_times[2],
+        verbose=verbose,
+        cycle_time_cv=cycle_time_cv,
+        seed=machine_seeds[2]
     )
 
     inspection = Machine(
-        env, "QC-01", cycle_times[3], verbose=verbose
+        env, "QC-01", cycle_times[3],
+        verbose=verbose,
+        cycle_time_cv=cycle_time_cv,
+        seed=machine_seeds[3]
     )
 
     machines = [
