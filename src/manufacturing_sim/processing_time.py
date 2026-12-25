@@ -18,9 +18,12 @@ class ProcessingTimeModel:
 
         self.rng = random.Random(seed)
 
-        @property
-        def standard_deviation(self) -> float:
-            return (self.mean * self.coefficient_of_variation)
+    @property
+    def standard_deviation(self) -> float:
+        return (
+            self.mean
+            * self.coefficient_of_variation
+        )
 
     # sample a processing time
     def sample(self) -> float:
