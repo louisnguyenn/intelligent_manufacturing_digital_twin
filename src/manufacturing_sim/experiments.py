@@ -40,3 +40,21 @@ def run_buffer_experiment(capacity, duration):
         "cnc_02_starved":
             statistics.loc["CNC-02", "starved"]
     }
+
+# evaluate a collection of input configurations in a dataframe
+def run_buffer_sweep(capacities, duration):
+    records = []
+
+    for capacity in capacities:
+        print(
+            f"Running experiment: "
+            f"buffer capacity = {capacity}"
+        )
+
+        record = run_buffer_experiment(
+            capacity, duration
+        )
+
+        records.append(record)
+
+    return pd.DataFrame(records)
