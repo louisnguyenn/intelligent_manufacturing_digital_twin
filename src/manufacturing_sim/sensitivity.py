@@ -102,3 +102,78 @@ def create_sensitivity_dashboard(df):
 
     return fig
 
+def print_recommendation(df):
+    optimal = select_optimal_configuration(df)
+
+    largest = df.loc[
+        df["buffer_capacity"].idxmax()
+    ]
+
+    lead_time_reduction = (
+        1 - optimal["average_lead_time"]
+        / largest["average_lead_time"]
+    ) * 100
+
+    wip_reduction = (
+        1 - optimal["final_wip"]
+        / largest["final_wip"]
+    ) * 100
+
+    print("\n========== Optimization Results ==========")
+
+    print(
+        f"Optimal buffer capacity: "
+        f"{optimal['buffer_capacity']:.0f}"
+    )
+
+    print(
+        f"Throughput: "
+        f"{optimal['throughput']:.3f} parts/hr"
+    )
+
+    print(
+        f"Average lead time: "
+        f"{optimal['average_lead_time']:.2f} s"
+    )
+
+    print(
+        f"Final WIP: "
+        f"{optimal['final_wip']:.0f} parts"
+    )
+
+    print(
+        f"\nLead time reduction: "
+        f"{lead_time_reduction:.2f}%"
+    )
+
+    print(
+        f"WIP reduction: "
+        f"{wip_reduction:.2f}%"
+    )
+
+def main():
+    input_path = Path(
+        "outputs/buffer_experiments.csv"
+    )
+
+    df = pd.read_csv(input_path)
+
+    print_recommendation(df)
+
+    fig = create_sensitivity_dashboard(df)
+
+    output_path = Path(
+        "outputs/buffer_sensitivity.html"
+    )
+
+    fig.write_html(
+        str(output_path),
+        include_plotlyjs=True
+    )
+
+    print(f"\nDashboard exported to: {output_path}")
+
+
+if __name__ == "__main__":
+    main()
+    
