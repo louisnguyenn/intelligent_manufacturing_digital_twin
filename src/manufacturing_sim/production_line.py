@@ -97,7 +97,7 @@ def downstream_station(
             finished_parts.append(part)
 
 # simulate line
-def simulate(duration, buffer_capacity=2, cycle_times=(25, 35, 20, 15)):
+def simulate(duration, buffer_capacity=2, cycle_times=(25, 35, 20, 15), verbose=True):
     if len(cycle_times) != 4:
         raise ValueError(
             "Exactly four cycle times are required"
@@ -121,10 +121,21 @@ def simulate(duration, buffer_capacity=2, cycle_times=(25, 35, 20, 15)):
     finished_parts = [] # contains entities that completed all four manufacturing operations
 
     # instantiate machines
-    cnc_1 = Machine(env, "CNC-01", cycle_times[0])
-    cnc_2 = Machine(env, "CNC-02", cycle_times[1])
-    washer = Machine(env, "WASH-01", cycle_times[2])
-    inspection = Machine(env, "QC-01", cycle_times[3])
+    cnc_1 = Machine(
+        env, "CNC-01", cycle_times[0], verbose=verbose
+    )
+
+    cnc_2 = Machine(
+        env, "CNC-02", cycle_times[1], verbose=verbose
+    )
+
+    washer = Machine(
+        env, "WASH-01", cycle_times[2], verbose=verbose
+    )
+
+    inspection = Machine(
+        env, "QC-01", cycle_times[3], verbose=verbose
+    )
 
     machines = [
         cnc_1,
