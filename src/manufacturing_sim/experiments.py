@@ -18,7 +18,7 @@ def run_buffer_experiment(capacity, duration):
     )
 
     kpis = calculate_production_kpis(results)
-    statistics = calculate_machine_statistics
+    statistics = calculate_machine_statistics(results)
 
     return {
         "buffer_capacity": capacity,
@@ -58,3 +58,39 @@ def run_buffer_sweep(capacities, duration):
         records.append(record)
 
     return pd.DataFrame(records)
+
+def main():
+    duration = 8 * 60 * 60
+
+    capacities = [
+        1, 2, 3, 5, 10, 20, 50, 100
+    ]
+
+    df = run_buffer_sweep(
+        capacities,
+        duration
+    )
+
+    output_dir = Path("outputs")
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    output_path = (
+        output_dir / "buffer_experiments.csv"
+    )
+
+    df.to_csv(output_path, index=False)
+
+    print("\n========== Experiment Results ==========")
+
+    print(
+        df.round(2).to_string(index=False)
+    )
+
+    print(f"\nResults exported to: {output_path}")
+
+
+if __name__ == "__main__":
+    main()
