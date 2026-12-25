@@ -3,6 +3,9 @@ from enum import Enum
 import simpy
 
 from manufacturing_sim.entities import Part, OperationRecord, MachineEvent
+from manufacturing_sim.processing_time import (
+    ProcessingTimeModel
+)
 
 class MachineState(str, Enum):
     IDLE = "idle"
@@ -17,7 +20,9 @@ class Machine:
         env: simpy.Environment,
         machine_id: str,
         cycle_time: float,
-        verbose=True
+        verbose=True,
+        cycle_time_cv=0.0,
+        seed=None
     ):
         if cycle_time <= 0:
             raise ValueError(
@@ -58,6 +63,12 @@ class Machine:
 
         self.verbose = verbose # disables/enables console output
 
+        self.processing_time_model = ProcessingTimeModel(
+            mean=cycle_time,
+            coefficient_of_variation=cycle_time_cv,
+            seed=seed
+        )
+
     @property
     def parts_completed(self) -> int:
         return len(self.completed_parts)
@@ -76,7 +87,11 @@ class Machine:
                 f"{part.part_id}"
             )
 
-        yield self.env.timeout(self.cycle_time)
+        processing_duration = (
+            self.processing_time_model.sample()
+        )
+
+        yield self.env.timeout(processing_duration)
 
         record = OperationRecord(
             machine_id=self.machine_id,
