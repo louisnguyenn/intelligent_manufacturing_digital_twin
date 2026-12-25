@@ -69,3 +69,52 @@ def calculate_production_kpis(results):
         "bottleneck": bottleneck.machine_id,
         "theoretical_capacity": theoretical_capacity
     }
+
+def calculate_machine_statistics(results):
+    duration = results["duration"]
+
+    records = [
+        interval
+        for machine in results["machines"]
+        for interval in build_state_intervals(
+            machine, duration
+        )
+    ]
+
+    df = pd.DataFrame(
+        records,
+        columns=[
+            "machine_id",
+            "state",
+            "start_time",
+            "end_time",
+            "duration"
+        ]
+    )
+
+    statistics = df.pivot_table(
+        index="machine_id",
+        columns="state",
+        values="duration",
+        aggfunc="sum",
+        fill_value=0
+    )
+
+    statistics = statistics.reindex(
+        index=[
+            machine.machine_id
+            for machine in results["machines"]
+        ],
+        columns=[
+            "processing",
+            "blocked",
+            "starved",
+            "idle"
+        ],
+        fill_value=0
+    )
+
+    if duration > 0:
+        statistics = statistics / duration * 100
+
+    return statistics
